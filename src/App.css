@@ -2388,9 +2388,14 @@ svg.small-icon {
    ========================================== */
 
 /* Universal media element scaling & overflow prevention */
-img, video, canvas, iframe, svg {
+img, video, canvas, svg {
   max-width: 100%;
   height: auto;
+  box-sizing: border-box;
+}
+
+iframe {
+  max-width: 100%;
   box-sizing: border-box;
 }
 

@@ -55,9 +55,9 @@ const Footer: React.FC = () => {
                 <iframe
                   src="https://docs.google.com/forms/d/e/1FAIpQLSdAF8z6BYhucXHl_oRF5kz4H2aHlpwQqe2abNNmvd7F5S2hAg/viewform?embedded=true"
                   width="640"
-                  height="585"
+                  height="680"
                   title="Contact Form"
-                  className="w-full max-w-[640px] border-0"
+                  className="h-[720px] w-full max-w-[640px] border-0 sm:h-[680px]"
                   loading="lazy"
                   sandbox="allow-scripts allow-popups allow-forms allow-same-origin allow-popups-to-escape-sandbox allow-downloads allow-modals allow-storage-access-by-user-activation"
                 >
