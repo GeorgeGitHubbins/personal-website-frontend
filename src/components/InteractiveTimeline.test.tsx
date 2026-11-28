@@ -22,14 +22,14 @@ describe('InteractiveTimeline Component', () => {
 
   it('renders experience cards on the timeline', () => {
     render(<InteractiveTimeline />);
-    expect(screen.getAllByText('SIA Partners').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Sia').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Huracán').length).toBeGreaterThan(0);
     expect(screen.getAllByText('InstantFlows').length).toBeGreaterThan(0);
   });
 
   it('renders selected detail pane initially', () => {
     render(<InteractiveTimeline />);
-    expect(screen.getByText('SIA Partners /')).toBeInTheDocument();
+    expect(screen.getByText('Sia /')).toBeInTheDocument();
     expect(screen.getByText(/Supported clients in infrastructure/i)).toBeInTheDocument();
   });
 

@@ -28,6 +28,31 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 
+const SITE_URL = 'https://www.georgegittins.com';
+const DEFAULT_TITLE = 'George Gittins | Data Science Consultant & Systems Engineer';
+const DEFAULT_DESCRIPTION =
+  'Personal website of George Gittins, a Data Science Consultant, Systems Engineer, and MSc graduate from TU Delft. Exploring data, systems, and process improvement.';
+
+function upsertMeta(attr: 'name' | 'property', key: string, value: string) {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', value);
+}
+
+function upsertCanonical(href: string) {
+  let link = document.head.querySelector('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement('link');
+    link.setAttribute('rel', 'canonical');
+    document.head.appendChild(link);
+  }
+  link.setAttribute('href', href);
+}
+
 const Blog: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
@@ -36,9 +61,120 @@ const Blog: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [copied, setCopied] = useState(false);
 
+  const activePost = slug ? blogPosts.find((p) => p.slug === slug) : undefined;
+
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [slug]);
+
+  useEffect(() => {
+    const schemaId = 'blog-jsonld-schema';
+    const existingSchema = document.getElementById(schemaId);
+    if (existingSchema) {
+      existingSchema.remove();
+    }
+
+    if (activePost) {
+      const pageTitle = `${activePost.title} | George Gittins`;
+      const pageUrl = `${SITE_URL}/blog/${activePost.slug}`;
+      document.title = pageTitle;
+      upsertMeta('name', 'title', pageTitle);
+      upsertMeta('name', 'description', activePost.excerpt);
+      upsertMeta('property', 'og:type', 'article');
+      upsertMeta('property', 'og:url', pageUrl);
+      upsertMeta('property', 'og:title', activePost.title);
+      upsertMeta('property', 'og:description', activePost.excerpt);
+      upsertMeta('property', 'twitter:url', pageUrl);
+      upsertMeta('property', 'twitter:title', activePost.title);
+      upsertMeta('property', 'twitter:description', activePost.excerpt);
+      upsertCanonical(pageUrl);
+
+      const jsonLd = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'BlogPosting',
+            headline: activePost.title,
+            description: activePost.excerpt,
+            datePublished: activePost.date,
+            dateModified: activePost.date,
+            mainEntityOfPage: {
+              '@type': 'WebPage',
+              '@id': pageUrl,
+            },
+            author: {
+              '@type': 'Person',
+              name: 'George Gittins',
+              url: SITE_URL,
+            },
+            publisher: {
+              '@type': 'Person',
+              name: 'George Gittins',
+              url: SITE_URL,
+            },
+            keywords: activePost.tags.join(', '),
+            articleSection: activePost.category,
+          },
+          {
+            '@type': 'Person',
+            name: 'George Gittins',
+            url: SITE_URL,
+            jobTitle: 'Data Science Consultant & Systems Engineer',
+            affiliation: {
+              '@type': 'Organization',
+              name: 'Sia',
+            },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+              { '@type': 'ListItem', position: 3, name: activePost.title, item: pageUrl },
+            ],
+          },
+        ],
+      };
+
+      const script = document.createElement('script');
+      script.id = schemaId;
+      script.type = 'application/ld+json';
+      script.text = JSON.stringify(jsonLd);
+      document.head.appendChild(script);
+    } else {
+      const blogTitle = 'Blog & Insights | George Gittins';
+      const blogDescription =
+        'Articles on startups, leadership, systems engineering, serverless AWS architectures, and agentic AI workflows by George Gittins.';
+      const blogUrl = `${SITE_URL}/blog`;
+      document.title = blogTitle;
+      upsertMeta('name', 'title', blogTitle);
+      upsertMeta('name', 'description', blogDescription);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', blogUrl);
+      upsertMeta('property', 'og:title', blogTitle);
+      upsertMeta('property', 'og:description', blogDescription);
+      upsertMeta('property', 'twitter:url', blogUrl);
+      upsertMeta('property', 'twitter:title', blogTitle);
+      upsertMeta('property', 'twitter:description', blogDescription);
+      upsertCanonical(blogUrl);
+    }
+
+    return () => {
+      const el = document.getElementById(schemaId);
+      if (el) el.remove();
+      document.title = DEFAULT_TITLE;
+      upsertMeta('name', 'title', DEFAULT_TITLE);
+      upsertMeta('name', 'description', DEFAULT_DESCRIPTION);
+      upsertMeta('property', 'og:type', 'website');
+      upsertMeta('property', 'og:url', `${SITE_URL}/`);
+      upsertMeta('property', 'og:title', DEFAULT_TITLE);
+      upsertMeta('property', 'og:description', DEFAULT_DESCRIPTION);
+      upsertMeta('property', 'twitter:url', `${SITE_URL}/`);
+      upsertMeta('property', 'twitter:title', DEFAULT_TITLE);
+      upsertMeta('property', 'twitter:description', DEFAULT_DESCRIPTION);
+      upsertCanonical(`${SITE_URL}/`);
+    };
+  }, [activePost]);
 
   const handleCopyLink = () => {
     const url = window.location.href;
@@ -72,6 +208,12 @@ const Blog: React.FC = () => {
 
     const relatedPosts = blogPosts
       .filter((p) => p.slug !== post.slug)
+      .sort((a, b) => {
+        const aSame = a.category === post.category ? 1 : 0;
+        const bSame = b.category === post.category ? 1 : 0;
+        if (bSame !== aSame) return bSame - aSame;
+        return new Date(b.date).getTime() - new Date(a.date).getTime();
+      })
       .slice(0, 2);
     const readingTime = calculateReadingTime(post.contentText);
 
@@ -120,6 +262,26 @@ const Blog: React.FC = () => {
         <Separator />
 
         <div className="blog-detail-content-wrapper">{post.content}</div>
+
+        {/* Author Bio Card */}
+        <Card className="border-brand/20 bg-muted/20 py-5">
+          <CardContent className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-foreground">Written by George Gittins</p>
+              <div className="flex items-center gap-3 text-xs font-medium text-brand">
+                <Link to="/experience" className="hover:underline">
+                  Experience
+                </Link>
+                <Link to="/projects" className="hover:underline">
+                  Projects
+                </Link>
+              </div>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Data Science Consultant at Sia, TU Delft MSc Systems Engineer, former Co-Founder &amp; CEO of InstantFlows, and Vice Curator &amp; Tech Officer at Global Shapers The Hague.
+            </p>
+          </CardContent>
+        </Card>
 
         {/* Share Card */}
         <Card className="bg-muted/30 py-5">

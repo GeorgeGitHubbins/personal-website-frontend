@@ -22,7 +22,7 @@ export interface ExperienceItem {
 
 export const experienceData: ExperienceItem[] = [
   {
-    company: "SIA Partners",
+    company: "Sia",
     role: "Data Science Consultant",
     logo: siaLogo,
     date: "November 2025 - Present",
