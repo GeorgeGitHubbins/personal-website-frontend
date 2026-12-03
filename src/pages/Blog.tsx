@@ -15,6 +15,7 @@ import {
 import { LinkedInIcon } from '@/components/ui/brand-icons';
 import { blogPosts } from '../data/blogData';
 import { calculateReadingTime } from '../utils/readingTime';
+import { applySeo, SITE_URL } from '../utils/seo';
 import {
   Card,
   CardContent,
@@ -27,31 +28,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-
-const SITE_URL = 'https://www.georgegittins.com';
-const DEFAULT_TITLE = 'George Gittins | Data Science Consultant & Systems Engineer';
-const DEFAULT_DESCRIPTION =
-  'Personal website of George Gittins, a Data Science Consultant, Systems Engineer, and MSc graduate from TU Delft. Exploring data, systems, and process improvement.';
-
-function upsertMeta(attr: 'name' | 'property', key: string, value: string) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
-  if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute('content', value);
-}
-
-function upsertCanonical(href: string) {
-  let link = document.head.querySelector('link[rel="canonical"]');
-  if (!link) {
-    link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
-    document.head.appendChild(link);
-  }
-  link.setAttribute('href', href);
-}
 
 const Blog: React.FC = () => {
   const { slug } = useParams<{ slug?: string }>();
@@ -77,17 +53,12 @@ const Blog: React.FC = () => {
     if (activePost) {
       const pageTitle = `${activePost.title} | George Gittins`;
       const pageUrl = `${SITE_URL}/blog/${activePost.slug}`;
-      document.title = pageTitle;
-      upsertMeta('name', 'title', pageTitle);
-      upsertMeta('name', 'description', activePost.excerpt);
-      upsertMeta('property', 'og:type', 'article');
-      upsertMeta('property', 'og:url', pageUrl);
-      upsertMeta('property', 'og:title', activePost.title);
-      upsertMeta('property', 'og:description', activePost.excerpt);
-      upsertMeta('property', 'twitter:url', pageUrl);
-      upsertMeta('property', 'twitter:title', activePost.title);
-      upsertMeta('property', 'twitter:description', activePost.excerpt);
-      upsertCanonical(pageUrl);
+      applySeo({
+        title: pageTitle,
+        description: activePost.excerpt,
+        canonicalPath: `/blog/${activePost.slug}`,
+        ogType: 'article',
+      });
 
       const jsonLd = {
         '@context': 'https://schema.org',
@@ -141,40 +112,26 @@ const Blog: React.FC = () => {
       script.type = 'application/ld+json';
       script.text = JSON.stringify(jsonLd);
       document.head.appendChild(script);
+    } else if (slug) {
+      applySeo({
+        title: 'Post Not Found | George Gittins',
+        description: 'The requested blog post could not be found on georgegittins.com.',
+        noindex: true,
+      });
     } else {
-      const blogTitle = 'Blog & Insights | George Gittins';
-      const blogDescription =
-        'Articles on startups, leadership, systems engineering, serverless AWS architectures, and agentic AI workflows by George Gittins.';
-      const blogUrl = `${SITE_URL}/blog`;
-      document.title = blogTitle;
-      upsertMeta('name', 'title', blogTitle);
-      upsertMeta('name', 'description', blogDescription);
-      upsertMeta('property', 'og:type', 'website');
-      upsertMeta('property', 'og:url', blogUrl);
-      upsertMeta('property', 'og:title', blogTitle);
-      upsertMeta('property', 'og:description', blogDescription);
-      upsertMeta('property', 'twitter:url', blogUrl);
-      upsertMeta('property', 'twitter:title', blogTitle);
-      upsertMeta('property', 'twitter:description', blogDescription);
-      upsertCanonical(blogUrl);
+      applySeo({
+        title: 'Blog & Insights | George Gittins',
+        description:
+          'Articles on startups, leadership, systems engineering, serverless AWS architectures, and agentic AI workflows by George Gittins.',
+        canonicalPath: '/blog',
+      });
     }
 
     return () => {
       const el = document.getElementById(schemaId);
       if (el) el.remove();
-      document.title = DEFAULT_TITLE;
-      upsertMeta('name', 'title', DEFAULT_TITLE);
-      upsertMeta('name', 'description', DEFAULT_DESCRIPTION);
-      upsertMeta('property', 'og:type', 'website');
-      upsertMeta('property', 'og:url', `${SITE_URL}/`);
-      upsertMeta('property', 'og:title', DEFAULT_TITLE);
-      upsertMeta('property', 'og:description', DEFAULT_DESCRIPTION);
-      upsertMeta('property', 'twitter:url', `${SITE_URL}/`);
-      upsertMeta('property', 'twitter:title', DEFAULT_TITLE);
-      upsertMeta('property', 'twitter:description', DEFAULT_DESCRIPTION);
-      upsertCanonical(`${SITE_URL}/`);
     };
-  }, [activePost]);
+  }, [activePost, slug]);
 
   const handleCopyLink = () => {
     const url = window.location.href;

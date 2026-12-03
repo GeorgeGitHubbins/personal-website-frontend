@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 
 // Components
@@ -8,6 +8,7 @@ import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
 import ScrollToTopButton from './components/ScrollToTopButton';
 import ReadingProgressBar from './components/ReadingProgressBar';
+import RouteSeo from './components/RouteSeo';
 
 // Pages
 import About from './pages/About';
@@ -16,10 +17,12 @@ import Education from './pages/Education';
 import Projects from './pages/Projects';
 import Playground from './pages/Playground';
 import Blog from './pages/Blog';
+import NotFound from './pages/NotFound';
 
 const App: React.FC = () => {
   return (
     <Router>
+      <RouteSeo />
       <ScrollToTop />
       <ReadingProgressBar />
       <a
@@ -42,6 +45,10 @@ const App: React.FC = () => {
             <Route path="/playground" element={<Playground />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<Blog />} />
+            {/* Legacy Google Sites redirects */}
+            <Route path="/blogs" element={<Navigate to="/blog" replace />} />
+            <Route path="/work-experience" element={<Navigate to="/experience" replace />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <Footer />
